@@ -9,7 +9,7 @@ Les données sont dans `data/stock.json`, les images dans `data/images/`.
 cp .env.example .env      # facultatif : définir API_TOKEN
 docker compose pull && docker compose up -d   # image publiée par le CI
 # ou, pour construire depuis les sources :
-docker compose up -d --build
+docker compose up -d --build stock   # sans Watchtower
 ```
 
 Interface : `http://<hôte>:3000`. Sur un hôte Linux, le dossier `data` doit appartenir à l'UID 1000 :
@@ -26,6 +26,9 @@ Si `stock.json` est illisible, le serveur refuse de démarrer et ne le modifie p
 ```sh
 git pull && docker compose pull && docker compose up -d
 ```
+
+Avec le `docker-compose.yml` fourni, Watchtower le fait seul : il cherche une nouvelle image toutes les
+5 minutes et recrée le container.
 
 Les données sont migrées au démarrage si leur format a changé. L'original est d'abord copié dans
 `data/stock.v<N>-<date>.bak.json`.

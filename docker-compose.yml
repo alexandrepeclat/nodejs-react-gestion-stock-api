@@ -2,6 +2,8 @@ services:
   stock:
     build: .
     image: ghcr.io/alexandrepeclat/nodejs-react-gestion-stock-api:latest
+    container_name: gestion-stock
+    pull_policy: always
     ports:
       - "${STOCK_PORT:-3000}:3000"
     volumes:
@@ -9,4 +11,12 @@ services:
     environment:
       # Vide = accès libre. Défini dans un fichier .env (voir .env.example).
       API_TOKEN: ${API_TOKEN:-}
+    restart: unless-stopped
+
+  # Recrée le container quand le CI publie une nouvelle image.
+  watchtower:
+    image: ghcr.io/nicholas-fedor/watchtower
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: --interval 300 --cleanup gestion-stock
     restart: unless-stopped
