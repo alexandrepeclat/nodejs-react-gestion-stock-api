@@ -1,0 +1,12 @@
+services:
+  stock:
+    build: .
+    image: gestion-stock
+    ports:
+      - "${STOCK_PORT:-3000}:3000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      # Vide = accès libre. Défini dans un fichier .env (voir .env.example).
+      API_TOKEN: ${API_TOKEN:-}
+    restart: unless-stopped

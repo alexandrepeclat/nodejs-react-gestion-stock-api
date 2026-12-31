@@ -1,0 +1,21 @@
+{
+  "name": "@stock/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/schema.js",
+  "types": "dist/schema.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/schema.d.ts",
+      "default": "./dist/schema.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
