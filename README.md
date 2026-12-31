@@ -7,6 +7,8 @@ Les données sont dans `data/stock.json`, les images dans `data/images/`.
 
 ```sh
 cp .env.example .env      # facultatif : définir API_TOKEN
+docker compose pull && docker compose up -d   # image publiée par le CI
+# ou, pour construire depuis les sources :
 docker compose up -d --build
 ```
 
@@ -22,7 +24,7 @@ Si `stock.json` est illisible, le serveur refuse de démarrer et ne le modifie p
 ### Mise à jour
 
 ```sh
-git pull && docker compose up -d --build
+git pull && docker compose pull && docker compose up -d
 ```
 
 Les données sont migrées au démarrage si leur format a changé. L'original est d'abord copié dans
@@ -32,6 +34,12 @@ Retour à une version antérieure du code : le serveur refuse de démarrer sur d
 Restaurer la copie correspondante dans `stock.json` (les modifications faites depuis sont perdues).
 
 Le token circule en clair en HTTP : hors du réseau local, placer un proxy HTTPS devant.
+
+## CI/CD
+
+À chaque push sur `main`, GitHub Actions lance les tests puis, s'ils passent, construit l'image et la
+publie sur `ghcr.io/alexandrepeclat/nodejs-react-gestion-stock-api` (tags `latest` et `sha-<commit>`).
+Un tag git `v1.2.3` publie en plus l'image `1.2.3`. Sur une pull request, rien n'est publié.
 
 ## Développement
 

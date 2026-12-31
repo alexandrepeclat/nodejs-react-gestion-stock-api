@@ -1,7 +1,7 @@
 services:
   stock:
     build: .
-    image: gestion-stock
+    image: ghcr.io/alexandrepeclat/nodejs-react-gestion-stock-api:latest
     ports:
       - "${STOCK_PORT:-3000}:3000"
     volumes:
