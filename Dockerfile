@@ -22,6 +22,11 @@ COPY --from=build /app/shared/dist shared/dist
 COPY --from=build /app/server/dist server/dist
 COPY --from=build /app/web/dist web/dist
 RUN mkdir data && chown node:node data
+# En fin de fichier : ces valeurs changent à chaque commit et invalideraient le cache.
+ARG COMMIT
+ARG COMMIT_DATE
+ARG IMAGE
+ENV COMMIT=$COMMIT COMMIT_DATE=$COMMIT_DATE IMAGE=$IMAGE
 USER node
 EXPOSE 3000
 VOLUME /app/data

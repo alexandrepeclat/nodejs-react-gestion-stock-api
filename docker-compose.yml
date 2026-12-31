@@ -11,11 +11,20 @@ services:
     environment:
       # Vide = accès libre. Défini dans un fichier .env (voir .env.example).
       API_TOKEN: ${API_TOKEN:-}
+      # Bouton « Mettre à jour » des réglages.
+      WATCHTOWER_URL: http://watchtower:8080/v1/update?container=gestion-stock
+      WATCHTOWER_TOKEN: ${WATCHTOWER_TOKEN:-gestion-stock}
     restart: unless-stopped
 
   # Recrée le container quand le CI publie une nouvelle image.
   watchtower:
     image: ghcr.io/nicholas-fedor/watchtower
+    pull_policy: always
+    environment:
+      # API interne à la stack : ne pas publier le port 8080.
+      WATCHTOWER_HTTP_API_ENDPOINTS: update
+      WATCHTOWER_HTTP_API_PERIODIC_POLLS: "true"
+      WATCHTOWER_HTTP_API_TOKEN: ${WATCHTOWER_TOKEN:-gestion-stock}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     command: --interval 300 --cleanup gestion-stock

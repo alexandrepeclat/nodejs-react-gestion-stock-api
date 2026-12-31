@@ -7,7 +7,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const port = Number(process.env.PORT ?? 3000);
 const webDir = path.join(root, 'web/dist');
 
+const { WATCHTOWER_URL, WATCHTOWER_TOKEN } = process.env;
 const app = await createApp({
+  image: process.env.IMAGE || undefined,
+  updater: WATCHTOWER_URL && WATCHTOWER_TOKEN ? { url: WATCHTOWER_URL, token: WATCHTOWER_TOKEN } : undefined,
   dataDir: process.env.DATA_DIR ?? path.join(root, 'data'),
   token: process.env.API_TOKEN?.trim() || undefined,
   webDir: existsSync(webDir) ? webDir : undefined,

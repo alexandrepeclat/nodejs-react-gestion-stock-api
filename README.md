@@ -28,7 +28,8 @@ git pull && docker compose pull && docker compose up -d
 ```
 
 Avec le `docker-compose.yml` fourni, Watchtower le fait seul : il cherche une nouvelle image toutes les
-5 minutes et recrée le container.
+5 minutes et recrée le container. Les réglages indiquent la version installée et la dernière publiée, avec un bouton « Mettre à jour »
+pour ne pas attendre.
 
 Les données sont migrées au démarrage si leur format a changé. L'original est d'abord copié dans
 `data/stock.v<N>-<date>.bak.json`.
@@ -55,7 +56,8 @@ npm test
 npm run build && npm start
 ```
 
-Variables : `PORT` (3000), `DATA_DIR` (`./data`), `API_TOKEN`, `API_URL` (adresse de l'API vue par le MCP).
+Variables : `PORT` (3000), `DATA_DIR` (`./data`), `API_TOKEN`, `API_URL` (adresse de l'API vue par le MCP),
+`WATCHTOWER_URL` et `WATCHTOWER_TOKEN` (bouton de mise à jour).
 
 ## Migrations des données
 
@@ -96,6 +98,9 @@ Outils : `search_parts`, `get_part`, `list_categories`, `create_part`, `update_p
 | DELETE | `/api/parts/:id` | |
 | GET | `/api/categories` | |
 | POST | `/api/images` | multipart, champ `image` |
+| GET | `/api/version` | |
+| GET | `/api/version/latest` | dernière image publiée |
+| POST | `/api/update` | si Watchtower est configuré |
 | GET | `/api/settings` | |
 | PUT | `/api/settings` | `{ "tagColors": { "smd": "#0090ff" } }` |
 

@@ -1,6 +1,7 @@
 import { normalize, type TagColors } from '@stock/shared';
 import { SidePanel } from './SidePanel';
 import { tagColor, TagList } from './Tags';
+import { Versions } from './Versions';
 
 const PRESETS = ['#e5484d', '#f76b15', '#ffc53d', '#30a46c', '#12a594', '#0090ff', '#8e4ec6', '#8b8d98'];
 
@@ -46,6 +47,7 @@ export function SettingsPanel({ tags, colors, onChange, onClose }: Props) {
           </div>
         );
       })}
+      <Versions />
     </SidePanel>
   );
 }

@@ -65,6 +65,9 @@ input[type='color'] { width: 34px; height: 26px; padding: 1px; cursor: pointer; 
 .tag { display: inline-block; margin: 1px 4px 1px 0; padding: 1px 8px; border: 1px solid var(--border); border-radius: 99px; font-size: 12px; }
 .nothing { text-align: center; padding: 24px; }
 .muted { color: var(--muted); }
+.panel-body:has(> .versions) { display: flex; flex-direction: column; }
+.versions { margin-top: auto; padding-top: 24px; font-size: 13px; }
+.versions h3, .versions p { margin: 0 0 4px; }
 .error { margin: 0; color: var(--danger); }
 
 .info-button { flex: none; width: 20px; height: 20px; padding: 0; border-radius: 50%; font-style: italic; font-weight: 700; color: var(--accent); }

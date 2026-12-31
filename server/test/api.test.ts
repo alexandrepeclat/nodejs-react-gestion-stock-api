@@ -1,3 +1,4 @@
+import { createServer } from 'node:http';
 import { mkdtemp, readdir, readFile, rm, utimes, writeFile } from 'node:fs/promises';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
@@ -163,6 +164,29 @@ describe('token', () => {
     await request(app).post('/api/session').send({ token: 'faux' }).expect(401);
     const login = await request(app).post('/api/session').send({ token: 'secret' }).expect(204);
     await request(app).get('/api/parts').set('Cookie', login.headers['set-cookie']![0]!).expect(200);
+  });
+});
+
+describe('versions', () => {
+  it('donne celles de l’application et des données', async () => {
+    const app = await createApp({ dataDir, apiUrl: () => '' });
+    const { body } = await request(app).get('/api/version').expect(200);
+    expect(body).toEqual({ app: '1.0.0', data: 2, commit: null, commitDate: null, canUpdate: false });
+  });
+});
+
+describe('mise à jour', () => {
+  it('relaie la demande à Watchtower', async () => {
+    let received: [string?, string?] = [];
+    const watchtower = createServer((req, res) => {
+      received = [req.url, req.headers.authorization];
+      res.writeHead(202).end();
+    }).listen(0);
+    const url = `http://127.0.0.1:${(watchtower.address() as AddressInfo).port}/v1/update`;
+    const app = await createApp({ dataDir, apiUrl: () => '', updater: { url, token: 'jeton' } });
+    await request(app).post('/api/update').expect(202);
+    expect(received).toEqual(['/v1/update?async=true', 'Bearer jeton']);
+    watchtower.close();
   });
 });
 

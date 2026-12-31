@@ -1,25 +1,35 @@
 import express, { type ErrorRequestHandler } from 'express';
 import multer from 'multer';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { normalize, settingsSchema } from '@stock/shared';
 import { createAuth } from './auth.js';
 import { HttpError } from './errors.js';
 import { Images } from './images.js';
+import { latestBuild } from './latest.js';
 import { mcpHandler, type ApiTarget } from './mcp.js';
 import { imagesRouter } from './routes/images.js';
 import { partsRouter } from './routes/parts.js';
 import { sessionRouter } from './routes/session.js';
+import { updateRouter, type Updater } from './routes/update.js';
+import { DATA_VERSION } from './migrations/index.js';
 import { Store } from './store.js';
+
+// Même chemin relatif depuis src/ et dist/.
+const { version: appVersion } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string };
 
 export interface AppOptions {
   dataDir: string;
   token?: string;
   webDir?: string;
   apiUrl: () => string;
+  updater?: Updater;
+  /** Dépôt de l'image sur ghcr.io, pour connaître la dernière version publiée. */
+  image?: string;
 }
 
-export async function createApp({ dataDir, token, webDir, apiUrl }: AppOptions) {
+export async function createApp({ dataDir, token, webDir, apiUrl, updater, image }: AppOptions) {
   const store = new Store(dataDir);
   const images = new Images(path.join(dataDir, 'images'));
   await store.load();
@@ -49,6 +59,23 @@ export async function createApp({ dataDir, token, webDir, apiUrl }: AppOptions) 
     const tags = new Map(store.parts.flatMap((p) => p.tags).map((t) => [normalize(t), t]));
     res.json({ categories: store.categories, tags: [...tags.values()].sort((a, b) => a.localeCompare(b, 'fr')) });
   });
+
+  app.get('/api/version', (_req, res) => {
+    // Renseignés dans l'image construite par le CI, absents sinon.
+    const { COMMIT, COMMIT_DATE } = process.env;
+    res.json({ app: appVersion, data: DATA_VERSION, commit: COMMIT || null, commitDate: COMMIT_DATE || null, canUpdate: Boolean(updater) });
+  });
+
+  app.get('/api/version/latest', async (_req, res) => {
+    const latest = image
+      ? await latestBuild(image).catch((error) => {
+          console.error(error);
+          return null;
+        })
+      : null;
+    res.json(latest);
+  });
+  if (updater) app.use('/api/update', updateRouter(updater));
 
   app.get('/api/settings', (_req, res) => {
     res.json({ tagColors: store.tagColors });

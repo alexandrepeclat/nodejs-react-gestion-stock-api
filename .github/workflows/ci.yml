@@ -43,10 +43,16 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
             type=semver,pattern={{version}}
             type=sha
+      - id: commit
+        run: echo "date=$(git log -1 --format=%cI)" >> "$GITHUB_OUTPUT"
       # Sur une pull request, l'image est construite mais pas publiée.
       - uses: docker/build-push-action@v7
         with:
           context: .
+          build-args: |
+            COMMIT=${{ github.sha }}
+            IMAGE=${{ github.repository }}
+            COMMIT_DATE=${{ steps.commit.outputs.date }}
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
